@@ -1,0 +1,307 @@
+:root {
+    font-family: system-ui, Arial, sans-serif;
+    color: #182333;
+    background: #f5f7fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+/* Header */
+header {
+    background: #132b4a;
+    color: white;
+}
+
+nav {
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.brand {
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: white;
+    text-decoration: none;
+}
+
+nav div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+nav button {
+    background: transparent;
+    color: white;
+    border: 1px solid #8ca0b7;
+}
+
+/* Buttons */
+button {
+    padding: 10px 14px;
+    border: 1px solid #bdc8d8;
+    border-radius: 9px;
+    cursor: pointer;
+    background: white;
+    color: #183047;
+}
+
+button:hover {
+    filter: brightness(.92);
+}
+
+.primary {
+    background: #1764c0;
+    color: white;
+    border-color: #1764c0;
+}
+
+/* Main Content */
+main {
+    max-width: 1100px;
+    margin: auto;
+    padding: 22px;
+    min-height: 85vh;
+}
+
+/* Hero Section */
+.hero {
+    padding: 45px 30px;
+    background: linear-gradient(110deg, #e0eeff, #f5eafe);
+    border-radius: 18px;
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    margin: 0;
+}
+
+.hero p {
+    max-width: 550px;
+    line-height: 1.6;
+}
+
+/* Sections */
+section {
+    margin-bottom: 30px;
+}
+
+/* Forms and Layout */
+.filters,
+.two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+}
+
+/* Item Cards */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+}
+
+.panel,
+.item {
+    padding: 18px;
+    background: white;
+    border: 1px solid #dce3ed;
+    border-radius: 14px;
+    box-shadow: 0 3px 15px #1823330a;
+}
+
+.item img {
+    width: 100%;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.item h3 {
+    margin-bottom: 5px;
+}
+
+.item p {
+    overflow-wrap: anywhere;
+}
+
+.item small {
+    color: #5d6a7d;
+}
+
+/* Input Fields */
+label {
+    display: block;
+    margin-bottom: 13px;
+    font-weight: 600;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #bdc8d8;
+    border-radius: 8px;
+    font: inherit;
+    margin-top: 5px;
+}
+
+textarea {
+    min-height: 95px;
+}
+
+/* Form Panels */
+form.panel {
+    max-width: 550px;
+}
+
+.two form.panel {
+    max-width: none;
+}
+
+/* Actions */
+.actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+/* Claims */
+.claim {
+    padding: 12px;
+    margin: 8px 0;
+    background: white;
+    border: 1px solid #dce3ed;
+    border-radius: 9px;
+}
+
+/* Notifications */
+#notice:not(:empty) {
+    padding: 12px;
+    background: #e4f0ff;
+    border-radius: 9px;
+    margin-bottom: 15px;
+}
+
+/* Custom Findora Dialogs */
+.findora-dialog {
+    width: min(90%, 450px);
+    max-width: 450px;
+    padding: 0;
+    border: none;
+    border-radius: 15px;
+    background: white;
+    color: #182333;
+    box-shadow: 0 15px 45px #0004;
+}
+
+.findora-dialog::backdrop {
+    background: rgba(10, 25, 45, 0.65);
+    backdrop-filter: blur(3px);
+}
+
+.dialog-content,
+.claim-form {
+    padding: 25px;
+}
+
+.dialog-content h2,
+.claim-form h2 {
+    margin-top: 0;
+    color: #132b4a;
+}
+
+.dialog-content p,
+.claim-form p {
+    line-height: 1.6;
+    color: #5d6a7d;
+}
+
+.dialog-actions,
+.claim-buttons {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.dialog-actions button,
+.claim-buttons button {
+    min-width: 90px;
+}
+
+.dialog-cancel,
+.claim-buttons [data-cancel] {
+    background: #e9edf3;
+    color: #183047;
+    border-color: #d5dce6;
+}
+
+.dialog-confirm {
+    background: #dc2626;
+    color: white;
+    border-color: #dc2626;
+}
+
+.dialog-confirm:hover {
+    background: #b91c1c;
+}
+
+.claim-buttons button[type="submit"] {
+    background: #1764c0;
+    color: white;
+    border-color: #1764c0;
+}
+
+.claim-form textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 12px;
+    border: 1px solid #bdc8d8;
+    border-radius: 8px;
+    font: inherit;
+    resize: vertical;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 22px;
+    background: #132b4a;
+    color: white;
+}
+
+/* Mobile Responsive Design */
+@media (max-width: 520px) {
+    nav {
+        display: block;
+    }
+
+    nav div {
+        margin-top: 12px;
+    }
+
+    .hero {
+        padding: 28px 20px;
+    }
+
+    .dialog-content,
+    .claim-form {
+        padding: 20px;
+    }
+}

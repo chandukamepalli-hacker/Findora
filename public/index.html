@@ -1,0 +1,240 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Findora | Campus Lost & Found</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <a class="brand" href="/">Findora</a>
+
+            <div>
+                <button id="homeBtn">Explore</button>
+                <button id="dashboardBtn">Dashboard</button>
+                <button id="adminBtn" hidden>Admin</button>
+                <button id="authBtn">Login / Register</button>
+                <button id="logoutBtn" hidden>Logout</button>
+            </div>
+        </nav>
+    </header>
+
+    <main>
+
+        <section class="hero">
+            <h1>Find what matters.</h1>
+            <p>
+                Report lost items, reconnect owners with belongings,
+                and manage claims.
+            </p>
+
+            <button id="reportBtn" class="primary">
+                + Report an item
+            </button>
+        </section>
+
+        <p id="notice" role="status" aria-live="polite"></p>
+
+        <section id="explore">
+            <h2>Campus listings</h2>
+
+            <form id="filterForm" class="filters">
+
+                <input
+                    name="search"
+                    placeholder="Search items"
+                    aria-label="Search items"
+                >
+
+                <input
+                    name="category"
+                    placeholder="Category"
+                    aria-label="Category"
+                >
+
+                <input
+                    name="location"
+                    placeholder="Location"
+                    aria-label="Location"
+                >
+
+                    <select name="type" id="type">
+                        <option value="">All types</option>
+                        <option value="lost">Lost</option>
+                        <option value="found">Found</option>
+                    </select>
+                
+
+                <select name="sort" aria-label="Date order">
+                    <option value="newest">Newest first</option>
+                    <option value="oldest">Oldest first</option>
+                </select>
+
+                <button class="primary">Search</button>
+
+            </form>
+
+            <div id="items" class="cards"></div>
+        </section>
+
+        <section id="authSection" hidden>
+            <h2>Account</h2>
+
+            <div class="two">
+
+                <form id="loginForm" class="panel">
+                    <h3>Login</h3>
+
+                    <label>
+                        Email
+                        <input name="email" type="email" required>
+                    </label>
+
+                    <label>
+                        Password
+                        <input name="password" type="password" required>
+                    </label>
+
+                    <button class="primary">Login</button>
+                </form>
+
+                <form id="registerForm" class="panel">
+                    <h3>Register</h3>
+
+                    <label>
+                        Name
+                        <input name="name" required maxlength="80">
+                    </label>
+
+                    <label>
+                        Email
+                        <input name="email" type="email" required>
+                    </label>
+
+                    <label>
+                        Password (8+ characters)
+                        <input
+                            name="password"
+                            type="password"
+                            minlength="8"
+                            required
+                        >
+                    </label>
+
+                    <button class="primary">Register</button>
+                </form>
+
+            </div>
+        </section>
+
+       
+        <section id="reportSection" hidden>
+            <h2>Report an item</h2>
+
+            <form id="itemForm" class="panel">
+
+                <input type="hidden" name="editId">
+
+                <label>
+                    Item name
+                    <input name="name" required maxlength="120">
+                </label>
+
+                <label>
+                    Category
+                    <input
+                        name="category"
+                        required
+                        maxlength="60"
+                        placeholder="Electronics, Books..."
+                    >
+                </label>
+
+                <label>
+                    Description
+                    <textarea
+                        name="description"
+                        required
+                        maxlength="2000"
+                    ></textarea>
+                </label>
+
+                <label>
+                    Location
+                    <input name="location" required maxlength="120">
+                </label>
+
+                <label>
+                    Date
+                    <input type="date" name="date" required>
+                </label>
+
+                <label>
+                    Type
+                    <select name="type">
+                        <option value="lost">Lost</option>
+                        <option value="found">Found</option>
+                    </select>
+                </label>
+
+                <label>
+                    Optional image (max 2MB)
+                    <input
+                        name="image"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                    >
+                </label>
+
+                <button class="primary">Save report</button>
+
+            </form>
+        </section>
+
+       
+        <section id="dashboard" hidden>
+            <h2>My dashboard</h2>
+
+            <h3>My listings</h3>
+            <div id="myItems" class="cards"></div>
+
+            <h3>My claims</h3>
+            <div id="myClaims"></div>
+
+            <h3>Claims on my listings</h3>
+            <div id="incomingClaims"></div>
+        </section>
+
+        <section id="admin" hidden>
+            <h2>Admin dashboard</h2>
+
+            <div id="stats" class="cards"></div>
+
+            <h3>All claims</h3>
+            <div id="adminClaims"></div>
+
+            <p>
+                Administrators can edit, resolve, and delete listings
+                from the Explore section.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        &copy; Findora · Campus Lost & Found
+        <p>Email: chandufindora@gmail.com</p>
+        <p>Phone: 7981965007</p>
+    </footer>
+
+    <script type="module" src="js/app.js"></script>
+
+</body>
+</html>
