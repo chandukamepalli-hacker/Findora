@@ -1044,3 +1044,7 @@ button:disabled {
         align-items: flex-start;
     }
 }
+/* Fix section navigation visibility */
+[hidden] {
+    display: none !important;
+}

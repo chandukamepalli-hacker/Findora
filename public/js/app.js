@@ -297,8 +297,14 @@ $('#heroExploreBtn').onclick = () => {
     document.querySelector('.listing-section')
         .scrollIntoView({ behavior: 'smooth' });
 };
+// Explore / Home navigation
+$('#homeBtn').onclick = async () => {
+    show('explore');
+    await loadItems();
+};
 
 $('#authBtn').onclick = () => show('authSection');
+
 
 $('#reportBtn').onclick = () => {
     if (requireLogin()) {

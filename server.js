@@ -20,6 +20,7 @@ if (
 
 const PORT = process.env.PORT || 5000;
 const HOST = '0.0.0.0';
+const LOCAL_URL = `http://localhost:${PORT}`;
 
 // Connect to MongoDB before starting the server
 async function startServer() {
@@ -29,7 +30,7 @@ async function startServer() {
         console.log('MongoDB connected successfully');
 
         app.listen(PORT, HOST, () => {
-            console.log(`Findora server listening on ${HOST}:${PORT}`);
+            console.log(`Findora server running at: ${LOCAL_URL}`);
         });
 
     } catch (error) {
