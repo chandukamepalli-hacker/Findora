@@ -128,13 +128,28 @@ function requireLogin() {
 // Update navigation
 function refreshNav() {
     const loggedIn = Boolean(token);
-    const isAdmin = loggedIn && me?.role === 'admin';
+
+    // Normalize the role received from the backend
+    const role = String(me?.role || '')
+        .trim()
+        .toLowerCase();
+
+    const isAdmin = loggedIn && role === 'admin';
 
     $('#authBtn').hidden = loggedIn;
     $('#logoutBtn').hidden = !loggedIn;
 
-    // Show Admin button only to authenticated admins
+    // Admin button visibility
     $('#adminBtn').hidden = !isAdmin;
+
+    // Debug information
+    console.log('Findora Navigation:', {
+        loggedIn,
+        role,
+        isAdmin,
+        adminButtonExists: Boolean($('#adminBtn')),
+        adminButtonHidden: $('#adminBtn')?.hidden
+    });
 }
 
 // Load logged-in user
@@ -147,18 +162,26 @@ async function loadMe() {
     }
 
     try {
-        const user = await api('/me');
+        const response = await api('/me');
 
-        // Supports a direct user response or { user: ... }
-        me = user.user || user;
+        // Support both response formats
+        me = response.user || response;
 
-        if (!me || !me.id && !me._id) {
+        // Debug information
+        console.log('Findora /api/me response:', response);
+        console.log('Findora logged-in user:', me);
+        console.log('Findora user role:', me?.role);
+
+        if (!me || (!me.id && !me._id)) {
             throw Error('Invalid user response');
         }
 
     } catch (error) {
+        console.error('Failed to load user:', error.message);
+
         token = '';
         me = null;
+
         sessionStorage.removeItem('token');
     }
 
@@ -212,8 +235,8 @@ async function loadItems() {
 
                     ${token && (
                         me?.role === 'admin' ||
-                        i.owner?._id === me?.id ||
-                        i.owner?._id === me?._id
+                        String(i.owner?._id) === String(me?.id) ||
+                        String(i.owner?._id) === String(me?._id)
                     )
                         ? `
                             <button data-action="edit" data-id="${i._id}">
@@ -245,11 +268,34 @@ $('#filterForm').onsubmit = e => {
     e.preventDefault();
     loadItems();
 };
+// Category filtering
+document.querySelectorAll('[data-category]').forEach(button => {
+    button.onclick = () => {
+        const searchInput = $('#filterForm').elements.q;
 
+        searchInput.value = button.dataset.category;
+
+        show('explore');
+        loadItems();
+
+        document.querySelector('.listing-section')
+            .scrollIntoView({ behavior: 'smooth' });
+    };
+});
 // Navigation buttons
-$('#homeBtn').onclick = () => {
+// Cancel report and return to Explore
+$('#cancelReportBtn').onclick = () => {
     show('explore');
     loadItems();
+};
+// Hero Explore button
+$('#heroExploreBtn').onclick = () => {
+    show('explore');
+
+    loadItems();
+
+    document.querySelector('.listing-section')
+        .scrollIntoView({ behavior: 'smooth' });
 };
 
 $('#authBtn').onclick = () => show('authSection');
@@ -270,7 +316,7 @@ $('#dashboardBtn').onclick = () => {
 
 // Admin button
 $('#adminBtn').onclick = () => {
-    if (!token || me?.role !== 'admin') {
+    if (!token || String(me?.role || '').trim().toLowerCase() !== 'admin') {
         notice('Admin access required');
         return;
     }
@@ -672,7 +718,7 @@ async function loadDashboard() {
 // Admin dashboard
 async function loadAdmin() {
     // Frontend protection
-    if (!token || me?.role !== 'admin') {
+    if (!token || String(me?.role || '').trim().toLowerCase() !== 'admin') {
         show('explore');
         notice('Admin access required');
         refreshNav();
@@ -700,6 +746,7 @@ async function loadAdmin() {
 
     } catch (err) {
         notice(err.message);
+        console.error('Admin dashboard error:', err);
     }
 }
 

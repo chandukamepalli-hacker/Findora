@@ -12,128 +12,262 @@
 
 <body>
 
-    <header>
-        <nav class="navbar">
+    <!-- Navigation -->
+    <header class="site-header">
+        <nav class="navbar container">
 
-            <a href="/" class="brand">Findora</a>
+            <a href="/" class="brand">
+                <span class="brand-icon">F</span>
+                <span>findora<span class="brand-dot">.</span></span>
+            </a>
 
             <div class="nav-buttons">
-                <button id="homeBtn">Explore</button>
-                <button id="dashboardBtn">Dashboard</button>
-                <button id="adminBtn" hidden>Admin</button>
-                <button id="authBtn">Login / Register</button>
-                <button id="logoutBtn" hidden>Logout</button>
+                <button id="homeBtn" class="nav-link active">Explore</button>
+                <button id="dashboardBtn" class="nav-link">Dashboard</button>
+                <button id="adminBtn" class="nav-link" hidden>Admin</button>
+                <button id="authBtn" class="nav-link">Login / Register</button>
+                <button id="logoutBtn" class="nav-link" hidden>Logout</button>
             </div>
 
         </nav>
     </header>
 
-    <main>
+    <main class="container">
 
-        <!-- Notification -->
         <div id="notice" class="notice"></div>
 
-        <!-- Explore Section -->
+        <!-- Explore -->
         <section id="explore">
 
-            <h1>Campus Lost & Found</h1>
+            <!-- Hero -->
+            <section class="hero">
 
-            <p>
-                Find lost belongings or report items found on campus.
-            </p>
+                <div class="hero-content">
 
-            <div class="actions">
-                <button id="reportBtn">Report an Item</button>
-            </div>
+                    <div class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        CAMPUS COMMUNITY
+                    </div>
 
-            <!-- Search and Filter -->
-            <form id="filterForm">
+                    <h1>
+                        Lost something?<br>
+                        <span>Let's find it together.</span>
+                    </h1>
 
-                <input
-                    type="search"
-                    name="q"
-                    placeholder="Search items..."
-                >
+                    <p>
+                        A lost item doesn't have to stay lost.
+                        Search campus listings or help someone find
+                        what belongs to them.
+                    </p>
 
-                <select name="type">
-                    <option value="">All Items</option>
-                    <option value="lost">Lost Items</option>
-                    <option value="found">Found Items</option>
-                </select>
+                    <div class="hero-actions">
+                        <button id="reportBtn" class="btn btn-primary">
+                            + Report an item
+                        </button>
 
-                <select name="status">
-                    <option value="">All Status</option>
-                    <option value="open">Open</option>
-                    <option value="resolved">Resolved</option>
-                </select>
+                        <button class="btn btn-secondary" id="heroExploreBtn">
+                            Explore listings
+                        </button>
+                    </div>
 
-                <button type="submit">Search</button>
+                    <div class="hero-note">
+                        <span>✓</span> Built for your campus community
+                    </div>
 
-            </form>
+                </div>
 
-            <!-- Items -->
-            <div id="items" class="cards"></div>
+                <div class="hero-visual">
+
+                    <div class="hero-orb orb-one"></div>
+                    <div class="hero-orb orb-two"></div>
+
+                    <div class="hero-card main-hero-card">
+
+                        <div class="hero-card-top">
+                            <span class="floating-label">Campus discoveries</span>
+                            <span class="floating-icon">✦</span>
+                        </div>
+
+                        <div class="hero-illustration">
+                            <div class="illustration-circle">
+                                <span class="illustration-emoji">🎒</span>
+                            </div>
+                        </div>
+
+                        <div class="hero-card-bottom">
+                            <div>
+                                <strong>Someone's missing this.</strong>
+                                <p>Help it find its way home.</p>
+                            </div>
+
+                            <span class="hero-arrow">↗</span>
+                        </div>
+
+                    </div>
+
+                    <div class="floating-tag tag-top">
+                        <span class="tag-icon">🔎</span>
+                        <div>
+                            <strong>Search easily</strong>
+                            <small>Find what you need</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-tag tag-bottom">
+                        <span class="tag-icon">🤝</span>
+                        <div>
+                            <strong>Help someone</strong>
+                            <small>Return lost belongings</small>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Search -->
+            <section class="search-panel">
+
+                <form id="filterForm" class="search-form">
+
+                    <div class="search-field">
+                        <span class="search-icon">⌕</span>
+
+                        <input
+                            type="search"
+                            name="q"
+                            placeholder="Search for keys, bags, books..."
+                        >
+                    </div>
+
+                    <select name="type">
+                        <option value="">All Items</option>
+                        <option value="lost">Lost Items</option>
+                        <option value="found">Found Items</option>
+                    </select>
+
+                    <select name="status">
+                        <option value="">All Status</option>
+                        <option value="open">Open</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+
+                    <button type="submit" class="btn btn-primary search-btn">
+                        Search
+                    </button>
+
+                </form>
+
+            </section>
+
+            <!-- Categories -->
+            <section class="category-section">
+
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">BROWSE</span>
+                        <h2>What are you looking for?</h2>
+                    </div>
+                </div>
+
+                <div class="category-grid">
+
+                    <button type="button" class="category-card" data-category="Electronics">
+                        <span class="category-icon electronics">💻</span>
+                        <strong>Electronics</strong>
+                        <small>Devices & gadgets</small>
+                    </button>
+
+                    <button type="button" class="category-card" data-category="Bags">
+                        <span class="category-icon bags">🎒</span>
+                        <strong>Bags</strong>
+                        <small>Backpacks & wallets</small>
+                    </button>
+
+                    <button type="button" class="category-card" data-category="Books">
+                        <span class="category-icon books">📚</span>
+                        <strong>Books</strong>
+                        <small>Notes & textbooks</small>
+                    </button>
+
+                    <button type="button" class="category-card" data-category="Accessories">
+                        <span class="category-icon accessories">⌚</span>
+                        <strong>Accessories</strong>
+                        <small>Everyday essentials</small>
+                    </button>
+
+                </div>
+
+            </section>
+
+            <!-- Listings -->
+            <section class="listing-section">
+
+                <div class="section-heading listing-heading">
+
+                    <div>
+                        <span class="section-kicker">CAMPUS LISTINGS</span>
+                        <h2>Recently reported items</h2>
+                        <p>Browse what's lost and what has been found.</p>
+                    </div>
+
+                </div>
+
+                <div id="items" class="cards"></div>
+
+            </section>
 
         </section>
 
-        <!-- Login and Register Section -->
+        <!-- Authentication -->
         <section id="authSection" hidden>
 
-            <h2>Account</h2>
+            <div class="page-heading">
+                <span class="section-kicker">WELCOME TO FINDORA</span>
+                <h1>Your campus community awaits.</h1>
+                <p>Log in or create an account to report items and submit claims.</p>
+            </div>
 
             <div class="auth-container">
 
-                <!-- Register -->
-                <form id="registerForm">
+                <form id="registerForm" class="form-card">
 
-                    <h3>Create Account</h3>
+                    <div class="form-icon">✦</div>
 
-                    <input
-                        type="text"
-                        name="name"
-                        placeholder="Full name"
-                        required
-                    >
+                    <h2>Create account</h2>
+                    <p>Join the campus lost & found community.</p>
 
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        required
-                    >
+                    <label>Full name</label>
+                    <input type="text" name="name" placeholder="Your name" required>
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        minlength="8"
-                        required
-                    >
+                    <label>Email address</label>
+                    <input type="email" name="email" placeholder="you@example.com" required>
 
-                    <button type="submit">Register</button>
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Minimum 8 characters" minlength="8" required>
+
+                    <button class="btn btn-primary full-btn" type="submit">
+                        Create account
+                    </button>
 
                 </form>
 
-                <!-- Login -->
-                <form id="loginForm">
+                <form id="loginForm" class="form-card">
 
-                    <h3>Login</h3>
+                    <div class="form-icon">↗</div>
 
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email"
-                        required
-                    >
+                    <h2>Welcome back</h2>
+                    <p>Sign in to access your Findora account.</p>
 
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password"
-                        required
-                    >
+                    <label>Email address</label>
+                    <input type="email" name="email" placeholder="you@example.com" required>
 
-                    <button type="submit">Login</button>
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Your password" required>
+
+                    <button class="btn btn-primary full-btn" type="submit">
+                        Login
+                    </button>
 
                 </form>
 
@@ -141,130 +275,147 @@
 
         </section>
 
-        <!-- Report Item Section -->
+        <!-- Report -->
         <section id="reportSection" hidden>
 
-            <h2>Report Lost or Found Item</h2>
+            <div class="page-heading">
+                <span class="section-kicker">MAKE A REPORT</span>
+                <h1>Help an item find its way.</h1>
+                <p>Provide details so the right person can identify their belongings.</p>
+            </div>
 
-            <form id="itemForm">
+            <form id="itemForm" class="form-card report-form">
 
-                <input
-                    type="hidden"
-                    name="editId"
-                >
+                <input type="hidden" name="editId">
 
-                <label>Item Name</label>
+                <div class="form-grid">
 
-                <input
-                    type="text"
-                    name="name"
-                    placeholder="Item name"
-                    required
-                >
+                    <div class="form-group">
+                        <label>Item name</label>
+                        <input type="text" name="name" placeholder="e.g. Black backpack" required>
+                    </div>
 
-                <label>Category</label>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <input type="text" name="category" placeholder="e.g. Bags" required>
+                    </div>
 
-                <input
-                    type="text"
-                    name="category"
-                    placeholder="Category"
-                    required
-                >
+                    <div class="form-group full-width">
+                        <label>Description</label>
+                        <textarea name="description" placeholder="Describe the item, its color, features or contents..." required></textarea>
+                    </div>
 
-                <label>Description</label>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" name="location" placeholder="Where was it lost or found?" required>
+                    </div>
 
-                <textarea
-                    name="description"
-                    placeholder="Describe the item"
-                    required
-                ></textarea>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" name="date" required>
+                    </div>
 
-                <label>Location</label>
+                    <div class="form-group">
+                        <label>Report type</label>
+                        <select name="type" required>
+                            <option value="">Select report type</option>
+                            <option value="lost">I lost an item</option>
+                            <option value="found">I found an item</option>
+                        </select>
+                    </div>
 
-                <input
-                    type="text"
-                    name="location"
-                    placeholder="Location on campus"
-                    required
-                >
+                    <div class="form-group">
+                        <label>Item photo (optional)</label>
+                        <input type="file" name="image" accept="image/*">
+                    </div>
 
-                <label>Date</label>
+                </div>
 
-                <input
-                    type="date"
-                    name="date"
-                    required
-                >
-
-                <label>Report Type</label>
-
-                <select name="type" required>
-                    <option value="">Select Type</option>
-                    <option value="lost">Lost</option>
-                    <option value="found">Found</option>
-                </select>
-
-                <label>Item Image (Optional)</label>
-
-                <input
-                    type="file"
-                    name="image"
-                    accept="image/*"
-                >
-
-                <button type="submit">Submit Report</button>
-
-                <button type="button" id="homeBtn">
-                    Cancel
-                </button>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Submit report</button>
+                    <button type="button" id="cancelReportBtn" class="btn btn-secondary">Cancel</button>
+                </div>
 
             </form>
 
         </section>
 
-        <!-- User Dashboard -->
+        <!-- Dashboard -->
         <section id="dashboard" hidden>
 
-            <h2>My Dashboard</h2>
+            <div class="page-heading">
+                <span class="section-kicker">PERSONAL SPACE</span>
+                <h1>My Dashboard</h1>
+                <p>Manage your reports and keep track of your claims.</p>
+            </div>
 
-            <h3>My Reported Items</h3>
+            <div class="dashboard-grid">
 
-            <div id="myItems" class="cards"></div>
+                <div class="dashboard-panel">
+                    <div class="panel-heading">
+                        <h2>My reported items</h2>
+                    </div>
+                    <div id="myItems" class="cards"></div>
+                </div>
 
-            <h3>My Claims</h3>
+                <div class="dashboard-panel">
+                    <div class="panel-heading">
+                        <h2>My claims</h2>
+                    </div>
+                    <div id="myClaims"></div>
+                </div>
 
-            <div id="myClaims"></div>
+                <div class="dashboard-panel full-panel">
+                    <div class="panel-heading">
+                        <h2>Claims on my items</h2>
+                    </div>
+                    <div id="incomingClaims"></div>
+                </div>
 
-            <h3>Claims on My Items</h3>
-
-            <div id="incomingClaims"></div>
+            </div>
 
         </section>
 
-        <!-- Admin Dashboard -->
+        <!-- Admin -->
         <section id="admin" hidden>
 
-            <h2>Admin Dashboard</h2>
+            <div class="page-heading">
+                <span class="section-kicker">ADMINISTRATION</span>
+                <h1>Admin Dashboard</h1>
+                <p>Manage reports, monitor listings, and review claims.</p>
+            </div>
 
-            <h3>Statistics</h3>
+            <div id="stats" class="stats-grid"></div>
 
-            <div id="stats" class="cards"></div>
+            <div class="dashboard-panel admin-panel">
+                <div class="panel-heading">
+                    <h2>Claim management</h2>
+                    <p>Review submitted ownership claims.</p>
+                </div>
 
-            <h3>All Claims</h3>
-
-            <div id="adminClaims"></div>
-
-            <p>
-                Administrators can review claims and manage listings
-                according to their permissions.
-            </p>
+                <div id="adminClaims"></div>
+            </div>
 
         </section>
 
     </main>
 
-    <footer>
-        <p>Findora – Campus Lost & Found Portal</p>
+    <!-- Footer -->
+    <footer class="site-footer">
+
+        <div class="container footer-content">
+
+            <a href="/" class="brand footer-brand">
+                <span class="brand-icon">F</span>
+                <span>findora<span class="brand-dot">.</span></span>
+            </a>
+
+            <p>Helping campus belongings find their way home.</p>
+
+            <small>© 2026 Findora Campus Lost & Found</small>
+
+        </div>
+
     </footer>
 
     <script type="module" src="/js/app.js"></script>
