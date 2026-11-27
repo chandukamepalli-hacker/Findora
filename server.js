@@ -5,35 +5,37 @@ const mongoose = require('mongoose');
 const app = require('./src/app');
 
 // Validate environment variables
-if (
-    !process.env.MONGODB_URI ||
-    !process.env.JWT_SECRET ||
-    process.env.JWT_SECRET.length < 32
-) {
-    console.error(
-        'Set MONGODB_URI and JWT_SECRET (32+ chars) in .env'
-    );
-
+if (!process.env.MONGODB_URI) {
+    console.error('MONGODB_URI is missing');
     process.exit(1);
 }
 
-// Connect to MongoDB and start server
-mongoose.connect(process.env.MONGODB_URI)
-    .then(() => {
-        const PORT = process.env.PORT || 5000;
+if (
+    !process.env.JWT_SECRET ||
+    process.env.JWT_SECRET.length < 32
+) {
+    console.error('JWT_SECRET must contain at least 32 characters');
+    process.exit(1);
+}
 
-        app.listen(PORT, () => {
-            console.log('MongoDB connected successfully');
-            console.log(
-                `Findora website: http://localhost:${PORT}`
-            );
+const PORT = process.env.PORT || 5000;
+const HOST = '0.0.0.0';
+
+// Connect to MongoDB before starting the server
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI);
+
+        console.log('MongoDB connected successfully');
+
+        app.listen(PORT, HOST, () => {
+            console.log(`Findora server listening on ${HOST}:${PORT}`);
         });
-    })
-    .catch(error => {
-        console.error(
-            'Database connection failed:',
-            error.message
-        );
 
+    } catch (error) {
+        console.error('Server startup failed:', error.message);
         process.exit(1);
-    });
+    }
+}
+
+startServer();
