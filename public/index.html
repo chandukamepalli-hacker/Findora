@@ -1,9 +1,9 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Findora | Campus Lost & Found</title>
 
@@ -13,228 +13,261 @@
 <body>
 
     <header>
-        <nav>
-            <a class="brand" href="/">Findora</a>
+        <nav class="navbar">
 
-            <div>
+            <a href="/" class="brand">Findora</a>
+
+            <div class="nav-buttons">
                 <button id="homeBtn">Explore</button>
                 <button id="dashboardBtn">Dashboard</button>
                 <button id="adminBtn" hidden>Admin</button>
                 <button id="authBtn">Login / Register</button>
                 <button id="logoutBtn" hidden>Logout</button>
             </div>
+
         </nav>
     </header>
 
     <main>
 
-        <section class="hero">
-            <h1>Find what matters.</h1>
+        <!-- Notification -->
+        <div id="notice" class="notice"></div>
+
+        <!-- Explore Section -->
+        <section id="explore">
+
+            <h1>Campus Lost & Found</h1>
+
             <p>
-                Report lost items, reconnect owners with belongings,
-                and manage claims.
+                Find lost belongings or report items found on campus.
             </p>
 
-            <button id="reportBtn" class="primary">
-                + Report an item
-            </button>
-        </section>
+            <div class="actions">
+                <button id="reportBtn">Report an Item</button>
+            </div>
 
-        <p id="notice" role="status" aria-live="polite"></p>
-
-        <section id="explore">
-            <h2>Campus listings</h2>
-
-            <form id="filterForm" class="filters">
+            <!-- Search and Filter -->
+            <form id="filterForm">
 
                 <input
-                    name="search"
-                    placeholder="Search items"
-                    aria-label="Search items"
+                    type="search"
+                    name="q"
+                    placeholder="Search items..."
                 >
 
-                <input
-                    name="category"
-                    placeholder="Category"
-                    aria-label="Category"
-                >
-
-                <input
-                    name="location"
-                    placeholder="Location"
-                    aria-label="Location"
-                >
-
-                    <select name="type" id="type">
-                        <option value="">All types</option>
-                        <option value="lost">Lost</option>
-                        <option value="found">Found</option>
-                    </select>
-                
-
-                <select name="sort" aria-label="Date order">
-                    <option value="newest">Newest first</option>
-                    <option value="oldest">Oldest first</option>
+                <select name="type">
+                    <option value="">All Items</option>
+                    <option value="lost">Lost Items</option>
+                    <option value="found">Found Items</option>
                 </select>
 
-                <button class="primary">Search</button>
+                <select name="status">
+                    <option value="">All Status</option>
+                    <option value="open">Open</option>
+                    <option value="resolved">Resolved</option>
+                </select>
+
+                <button type="submit">Search</button>
 
             </form>
 
+            <!-- Items -->
             <div id="items" class="cards"></div>
+
         </section>
 
+        <!-- Login and Register Section -->
         <section id="authSection" hidden>
+
             <h2>Account</h2>
 
-            <div class="two">
+            <div class="auth-container">
 
-                <form id="loginForm" class="panel">
-                    <h3>Login</h3>
+                <!-- Register -->
+                <form id="registerForm">
 
-                    <label>
-                        Email
-                        <input name="email" type="email" required>
-                    </label>
+                    <h3>Create Account</h3>
 
-                    <label>
-                        Password
-                        <input name="password" type="password" required>
-                    </label>
+                    <input
+                        type="text"
+                        name="name"
+                        placeholder="Full name"
+                        required
+                    >
 
-                    <button class="primary">Login</button>
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email"
+                        required
+                    >
+
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        minlength="8"
+                        required
+                    >
+
+                    <button type="submit">Register</button>
+
                 </form>
 
-                <form id="registerForm" class="panel">
-                    <h3>Register</h3>
+                <!-- Login -->
+                <form id="loginForm">
 
-                    <label>
-                        Name
-                        <input name="name" required maxlength="80">
-                    </label>
+                    <h3>Login</h3>
 
-                    <label>
-                        Email
-                        <input name="email" type="email" required>
-                    </label>
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Email"
+                        required
+                    >
 
-                    <label>
-                        Password (8+ characters)
-                        <input
-                            name="password"
-                            type="password"
-                            minlength="8"
-                            required
-                        >
-                    </label>
+                    <input
+                        type="password"
+                        name="password"
+                        placeholder="Password"
+                        required
+                    >
 
-                    <button class="primary">Register</button>
+                    <button type="submit">Login</button>
+
                 </form>
 
             </div>
+
         </section>
 
-       
+        <!-- Report Item Section -->
         <section id="reportSection" hidden>
-            <h2>Report an item</h2>
 
-            <form id="itemForm" class="panel">
+            <h2>Report Lost or Found Item</h2>
 
-                <input type="hidden" name="editId">
+            <form id="itemForm">
 
-                <label>
-                    Item name
-                    <input name="name" required maxlength="120">
-                </label>
+                <input
+                    type="hidden"
+                    name="editId"
+                >
 
-                <label>
-                    Category
-                    <input
-                        name="category"
-                        required
-                        maxlength="60"
-                        placeholder="Electronics, Books..."
-                    >
-                </label>
+                <label>Item Name</label>
 
-                <label>
-                    Description
-                    <textarea
-                        name="description"
-                        required
-                        maxlength="2000"
-                    ></textarea>
-                </label>
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Item name"
+                    required
+                >
 
-                <label>
-                    Location
-                    <input name="location" required maxlength="120">
-                </label>
+                <label>Category</label>
 
-                <label>
-                    Date
-                    <input type="date" name="date" required>
-                </label>
+                <input
+                    type="text"
+                    name="category"
+                    placeholder="Category"
+                    required
+                >
 
-                <label>
-                    Type
-                    <select name="type">
-                        <option value="lost">Lost</option>
-                        <option value="found">Found</option>
-                    </select>
-                </label>
+                <label>Description</label>
 
-                <label>
-                    Optional image (max 2MB)
-                    <input
-                        name="image"
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp"
-                    >
-                </label>
+                <textarea
+                    name="description"
+                    placeholder="Describe the item"
+                    required
+                ></textarea>
 
-                <button class="primary">Save report</button>
+                <label>Location</label>
+
+                <input
+                    type="text"
+                    name="location"
+                    placeholder="Location on campus"
+                    required
+                >
+
+                <label>Date</label>
+
+                <input
+                    type="date"
+                    name="date"
+                    required
+                >
+
+                <label>Report Type</label>
+
+                <select name="type" required>
+                    <option value="">Select Type</option>
+                    <option value="lost">Lost</option>
+                    <option value="found">Found</option>
+                </select>
+
+                <label>Item Image (Optional)</label>
+
+                <input
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                >
+
+                <button type="submit">Submit Report</button>
+
+                <button type="button" id="homeBtn">
+                    Cancel
+                </button>
 
             </form>
+
         </section>
 
-       
+        <!-- User Dashboard -->
         <section id="dashboard" hidden>
-            <h2>My dashboard</h2>
 
-            <h3>My listings</h3>
+            <h2>My Dashboard</h2>
+
+            <h3>My Reported Items</h3>
+
             <div id="myItems" class="cards"></div>
 
-            <h3>My claims</h3>
+            <h3>My Claims</h3>
+
             <div id="myClaims"></div>
 
-            <h3>Claims on my listings</h3>
+            <h3>Claims on My Items</h3>
+
             <div id="incomingClaims"></div>
+
         </section>
 
+        <!-- Admin Dashboard -->
         <section id="admin" hidden>
-            <h2>Admin dashboard</h2>
+
+            <h2>Admin Dashboard</h2>
+
+            <h3>Statistics</h3>
 
             <div id="stats" class="cards"></div>
 
-            <h3>All claims</h3>
+            <h3>All Claims</h3>
+
             <div id="adminClaims"></div>
 
             <p>
-                Administrators can edit, resolve, and delete listings
-                from the Explore section.
+                Administrators can review claims and manage listings
+                according to their permissions.
             </p>
+
         </section>
 
     </main>
 
     <footer>
-        &copy; Findora · Campus Lost & Found
-        <p>Email: chandufindora@gmail.com</p>
-        <p>Phone: 7981965007</p>
+        <p>Findora – Campus Lost & Found Portal</p>
     </footer>
 
-    <script type="module" src="js/app.js"></script>
+    <script src="js/app.js"></script>
 
 </body>
 </html>

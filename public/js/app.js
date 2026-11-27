@@ -127,21 +127,39 @@ function requireLogin() {
 
 // Update navigation
 function refreshNav() {
-    $('#authBtn').hidden = !!token;
-    $('#logoutBtn').hidden = !token;
-    $('#adminBtn').hidden = me?.role !== 'admin';
+    const loggedIn = Boolean(token);
+    const isAdmin = loggedIn && me?.role === 'admin';
+
+    $('#authBtn').hidden = loggedIn;
+    $('#logoutBtn').hidden = !loggedIn;
+
+    // Show Admin button only to authenticated admins
+    $('#adminBtn').hidden = !isAdmin;
 }
 
 // Load logged-in user
 async function loadMe() {
-    if (!token) return;
+    me = null;
+
+    if (!token) {
+        refreshNav();
+        return;
+    }
 
     try {
-        me = await api('/me');
-    } catch {
+        const user = await api('/me');
+
+        // Supports a direct user response or { user: ... }
+        me = user.user || user;
+
+        if (!me || !me.id && !me._id) {
+            throw Error('Invalid user response');
+        }
+
+    } catch (error) {
         token = '';
-        sessionStorage.removeItem('token');
         me = null;
+        sessionStorage.removeItem('token');
     }
 
     refreshNav();
@@ -192,7 +210,11 @@ async function loadItems() {
                         : ''
                     }
 
-                    ${token && (me?.role === 'admin' || i.owner?._id === me?.id)
+                    ${token && (
+                        me?.role === 'admin' ||
+                        i.owner?._id === me?.id ||
+                        i.owner?._id === me?._id
+                    )
                         ? `
                             <button data-action="edit" data-id="${i._id}">
                                 Edit
@@ -246,7 +268,15 @@ $('#dashboardBtn').onclick = () => {
     }
 };
 
-$('#adminBtn').onclick = () => loadAdmin();
+// Admin button
+$('#adminBtn').onclick = () => {
+    if (!token || me?.role !== 'admin') {
+        notice('Admin access required');
+        return;
+    }
+
+    loadAdmin();
+};
 
 // Logout
 $('#logoutBtn').onclick = () => {
@@ -292,15 +322,28 @@ $('#loginForm').onsubmit = async e => {
             )
         });
 
+        if (!d.token) {
+            throw Error('Login token was not received');
+        }
+
         token = d.token;
+        me = null;
+
         sessionStorage.setItem('token', token);
 
+        // Load current user and role after login
         await loadMe();
+
+        if (!token || !me) {
+            throw Error('Unable to load account information');
+        }
+
+        refreshNav();
 
         show('explore');
         notice('Welcome, ' + me.name);
 
-        loadItems();
+        await loadItems();
 
     } catch (err) {
         notice(err.message);
@@ -340,13 +383,12 @@ $('#itemForm').onsubmit = async e => {
         show('explore');
         notice('Item saved');
 
-        loadItems();
+        await loadItems();
 
     } catch (err) {
         notice(err.message);
     }
 };
-
 
 // Custom claim form inside Findora
 function askClaimReason() {
@@ -385,7 +427,7 @@ function askClaimReason() {
 
         const style = document.createElement('style');
         style.textContent = `
-            .claim-dialog {
+            .findora-dialog {
                 width: min(90%, 450px);
                 border: none;
                 border-radius: 14px;
@@ -393,7 +435,7 @@ function askClaimReason() {
                 box-shadow: 0 10px 40px #0004;
             }
 
-            .claim-dialog::backdrop {
+            .findora-dialog::backdrop {
                 background: #0008;
             }
 
@@ -471,10 +513,8 @@ function askClaimReason() {
     });
 }
 
-
 // Item actions
 $('#items').onclick = async e => {
-
     const b = e.target.closest('[data-action]');
 
     if (!b) return;
@@ -488,7 +528,7 @@ $('#items').onclick = async e => {
 
             const message = await askClaimReason();
 
-                if (!message) return;
+            if (!message) return;
 
             await api('/claims', {
                 method: 'POST',
@@ -531,9 +571,9 @@ $('#items').onclick = async e => {
                 })
             });
 
-            loadItems();
+            notice('Item marked as resolved');
+            await loadItems();
 
-            
         } else if (action === 'delete') {
 
             const confirmed = await showConfirm(
@@ -548,7 +588,7 @@ $('#items').onclick = async e => {
             });
 
             notice('Item deleted successfully');
-            loadItems();
+            await loadItems();
         }
 
     } catch (err) {
@@ -615,8 +655,10 @@ async function loadDashboard() {
 
         $('#incomingClaims').innerHTML =
             claims.filter(c =>
-                c.item?.owner === me.id &&
-                c.claimant?._id !== me.id
+                String(c.item?.owner?._id || c.item?.owner) ===
+                    String(me?.id || me?._id) &&
+                String(c.claimant?._id || c.claimant) !==
+                    String(me?.id || me?._id)
             ).map(c => claimHTML(c, true)).join('') ||
             'No incoming claims';
 
@@ -629,6 +671,14 @@ async function loadDashboard() {
 
 // Admin dashboard
 async function loadAdmin() {
+    // Frontend protection
+    if (!token || me?.role !== 'admin') {
+        show('explore');
+        notice('Admin access required');
+        refreshNav();
+        return;
+    }
+
     try {
         const [stats, claims] = await Promise.all([
             api('/admin/stats'),
@@ -638,7 +688,7 @@ async function loadAdmin() {
         $('#stats').innerHTML = Object.entries(stats).map(([k, v]) => `
             <div class="panel">
                 <h3>${safe(k)}</h3>
-                <strong>${v}</strong>
+                <strong>${safe(v)}</strong>
             </div>
         `).join('');
 
@@ -682,6 +732,6 @@ $('#incomingClaims').onclick = updateClaim;
 $('#adminClaims').onclick = updateClaim;
 
 // Initialize application
+refreshNav();
 await loadMe();
 await loadItems();
-
