@@ -8,17 +8,30 @@ const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const fs = require('fs');
 const mongoose = require('mongoose');
+const cloudinary = require('cloudinary').v2;
 
 const { User, Item, Claim } = require('./models');
 const { auth, admin } = require('./auth');
 
 const app = express();
 
+// ============================================================
+// CLOUDINARY CONFIGURATION
+// ============================================================
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
 // Middleware
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '100kb' }));
 
 app.use(express.static(path.join(__dirname, '../public')));
+
+// Keep serving old local uploads if they still exist
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
 // Rate limiter
@@ -29,7 +42,10 @@ const limiter = rateLimit({
     legacyHeaders: false
 });
 
-// Helper functions
+// ============================================================
+// HELPER FUNCTIONS
+// ============================================================
+
 const emailOK = x =>
     typeof x === 'string' &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) &&
@@ -45,7 +61,58 @@ const wrap = fn =>
     (req, res, next) =>
         Promise.resolve(fn(req, res, next)).catch(next);
 
-// User Registration
+// ============================================================
+// CLOUDINARY IMAGE UPLOAD
+// ============================================================
+
+// Store uploaded image temporarily in memory.
+// The image will be sent to Cloudinary instead of Render disk.
+const upload = multer({
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: 2 * 1024 * 1024
+    },
+
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = ['image/jpeg', 'image/png'];
+
+        if (!allowedTypes.includes(file.mimetype)) {
+            return cb(
+                new Error('Only JPG, JPEG and PNG images are allowed')
+            );
+        }
+
+        cb(null, true);
+    }
+});
+
+// Upload buffer to Cloudinary
+function uploadToCloudinary(buffer) {
+    return new Promise((resolve, reject) => {
+
+        const stream = cloudinary.uploader.upload_stream(
+            {
+                folder: 'findora/items',
+                resource_type: 'image'
+            },
+            (error, result) => {
+                if (error) {
+                    return reject(error);
+                }
+
+                resolve(result);
+            }
+        );
+
+        stream.end(buffer);
+    });
+}
+
+// ============================================================
+// USER REGISTRATION
+// ============================================================
+
 app.post('/api/auth/register', limiter, wrap(async (req, res) => {
 
     const { name, email, password } = req.body;
@@ -86,7 +153,10 @@ app.post('/api/auth/register', limiter, wrap(async (req, res) => {
     });
 }));
 
-// User Login
+// ============================================================
+// USER LOGIN
+// ============================================================
+
 app.post('/api/auth/login', limiter, wrap(async (req, res) => {
 
     const { email, password } = req.body;
@@ -122,7 +192,10 @@ app.post('/api/auth/login', limiter, wrap(async (req, res) => {
     });
 }));
 
-// Get Logged-in User
+// ============================================================
+// GET LOGGED-IN USER
+// ============================================================
+
 app.get('/api/me', auth, (req, res) => {
     res.json({
         id: req.user.id,
@@ -132,34 +205,10 @@ app.get('/api/me', auth, (req, res) => {
     });
 });
 
-// Image Upload Configuration
-const upload = multer({
-    storage: multer.diskStorage({
-        destination: (req, file, cb) =>
-            cb(null, path.join(__dirname, '../uploads')),
+// ============================================================
+// ITEM VALIDATION
+// ============================================================
 
-        filename: (req, file, cb) =>
-            cb(
-                null,
-                Date.now() +
-                '-' +
-                Math.random().toString(36).slice(2) +
-                path.extname(file.originalname).toLowerCase()
-            )
-    }),
-
-    limits: {
-        fileSize: 2 * 1024 * 1024
-    },
-
-    fileFilter: (req, file, cb) =>
-        cb(
-            null,
-            ['image/png', 'image/jpeg', 'image/webp'].includes(file.mimetype)
-        )
-});
-
-// Item Validation
 const fields = [
     'name',
     'category',
@@ -198,7 +247,10 @@ function itemInput(body) {
     return { data: d };
 }
 
-// Get All Items with Search and Filters
+// ============================================================
+// GET ALL ITEMS WITH SEARCH AND FILTERS
+// ============================================================
+
 app.get('/api/items', wrap(async (req, res) => {
 
     const q = {};
@@ -251,7 +303,10 @@ function escapeRegex(s) {
     return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// Get Single Item
+// ============================================================
+// GET SINGLE ITEM
+// ============================================================
+
 app.get('/api/items/:id', wrap(async (req, res) => {
 
     if (!validId(req.params.id)) {
@@ -268,7 +323,10 @@ app.get('/api/items/:id', wrap(async (req, res) => {
     res.json(item);
 }));
 
-// Create Item
+// ============================================================
+// CREATE ITEM WITH CLOUDINARY IMAGE
+// ============================================================
+
 app.post(
     '/api/items',
     auth,
@@ -278,20 +336,45 @@ app.post(
         const v = itemInput(req.body);
 
         if (v.error) {
-            return res.status(400).json({ error: v.error });
+            return res.status(400).json({
+                error: v.error
+            });
+        }
+
+        let imageUrl = '';
+
+        // Upload image to Cloudinary if an image was selected
+        if (req.file) {
+
+            if (
+                !process.env.CLOUDINARY_CLOUD_NAME ||
+                !process.env.CLOUDINARY_API_KEY ||
+                !process.env.CLOUDINARY_API_SECRET
+            ) {
+                return res.status(500).json({
+                    error: 'Cloudinary configuration is missing'
+                });
+            }
+
+            const result = await uploadToCloudinary(req.file.buffer);
+
+            imageUrl = result.secure_url;
         }
 
         const item = await Item.create({
             ...v.data,
             owner: req.user.id,
-            image: req.file ? '/uploads/' + req.file.filename : ''
+            image: imageUrl
         });
 
         res.status(201).json(item);
     })
 );
 
-// Update Item
+// ============================================================
+// UPDATE ITEM
+// ============================================================
+
 app.put('/api/items/:id', auth, wrap(async (req, res) => {
 
     if (!validId(req.params.id)) {
@@ -314,7 +397,9 @@ app.put('/api/items/:id', auth, wrap(async (req, res) => {
     const v = itemInput(req.body);
 
     if (v.error) {
-        return res.status(400).json({ error: v.error });
+        return res.status(400).json({
+            error: v.error
+        });
     }
 
     Object.assign(item, v.data);
@@ -328,7 +413,10 @@ app.put('/api/items/:id', auth, wrap(async (req, res) => {
     res.json(item);
 }));
 
-// Update Item Status
+// ============================================================
+// UPDATE ITEM STATUS
+// ============================================================
+
 app.patch('/api/items/:id/status', auth, wrap(async (req, res) => {
 
     if (!validId(req.params.id)) {
@@ -349,7 +437,9 @@ app.patch('/api/items/:id/status', auth, wrap(async (req, res) => {
     }
 
     if (!['open', 'resolved'].includes(req.body.status)) {
-        return res.status(400).json({ error: 'Invalid status' });
+        return res.status(400).json({
+            error: 'Invalid status'
+        });
     }
 
     item.status = req.body.status;
@@ -359,7 +449,10 @@ app.patch('/api/items/:id/status', auth, wrap(async (req, res) => {
     res.json(item);
 }));
 
-// Delete Item
+// ============================================================
+// DELETE ITEM
+// ============================================================
+
 app.delete('/api/items/:id', auth, wrap(async (req, res) => {
 
     if (!validId(req.params.id)) {
@@ -385,7 +478,10 @@ app.delete('/api/items/:id', auth, wrap(async (req, res) => {
     res.json({ message: 'Deleted' });
 }));
 
-// Submit Claim
+// ============================================================
+// SUBMIT CLAIM
+// ============================================================
+
 app.post('/api/claims', auth, wrap(async (req, res) => {
 
     const { itemId, message } = req.body;
@@ -438,7 +534,10 @@ app.post('/api/claims', auth, wrap(async (req, res) => {
     res.status(201).json(claim);
 }));
 
-// Get Claims
+// ============================================================
+// GET CLAIMS
+// ============================================================
+
 app.get('/api/claims', auth, wrap(async (req, res) => {
 
     const q = req.user.role === 'admin'
@@ -464,7 +563,10 @@ app.get('/api/claims', auth, wrap(async (req, res) => {
     res.json(claims);
 }));
 
-// Approve or Reject Claim
+// ============================================================
+// APPROVE OR REJECT CLAIM
+// ============================================================
+
 app.patch('/api/claims/:id', auth, wrap(async (req, res) => {
 
     if (!validId(req.params.id)) {
@@ -472,7 +574,9 @@ app.patch('/api/claims/:id', auth, wrap(async (req, res) => {
     }
 
     if (!['approved', 'rejected'].includes(req.body.status)) {
-        return res.status(400).json({ error: 'Invalid status' });
+        return res.status(400).json({
+            error: 'Invalid status'
+        });
     }
 
     const claim = await Claim.findById(req.params.id)
@@ -522,7 +626,10 @@ app.patch('/api/claims/:id', auth, wrap(async (req, res) => {
     res.json(claim);
 }));
 
-// User Dashboard
+// ============================================================
+// USER DASHBOARD
+// ============================================================
+
 app.get('/api/dashboard', auth, wrap(async (req, res) => {
 
     const [items, claims] = await Promise.all([
@@ -542,7 +649,10 @@ app.get('/api/dashboard', auth, wrap(async (req, res) => {
     res.json({ items, claims });
 }));
 
-// Admin Statistics
+// ============================================================
+// ADMIN STATISTICS
+// ============================================================
+
 app.get('/api/admin/stats', auth, admin, wrap(async (req, res) => {
 
     const [
@@ -570,19 +680,32 @@ app.get('/api/admin/stats', auth, admin, wrap(async (req, res) => {
     });
 }));
 
-// API Not Found
+// ============================================================
+// API NOT FOUND
+// ============================================================
+
 app.use('/api', (req, res) => {
     res.status(404).json({
         error: 'API route not found'
     });
 });
 
-// Error Handling Middleware
+// ============================================================
+// ERROR HANDLING
+// ============================================================
+
 app.use((err, req, res, next) => {
 
-    console.error(err);
+    console.error('Findora error:', err);
 
     if (err instanceof multer.MulterError) {
+
+        if (err.code === 'LIMIT_FILE_SIZE') {
+            return res.status(400).json({
+                error: 'Image must be smaller than 2 MB'
+            });
+        }
+
         return res.status(400).json({
             error: err.message
         });
@@ -594,9 +717,15 @@ app.use((err, req, res, next) => {
         });
     }
 
+    if (err.message && err.message.includes('Only JPG')) {
+        return res.status(400).json({
+            error: err.message
+        });
+    }
+
     res.status(500).json({
         error: 'Server error'
     });
-});
+}));
 
 module.exports = app;
