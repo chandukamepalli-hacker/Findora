@@ -694,9 +694,8 @@ app.use('/api', (req, res) => {
 // ERROR HANDLING
 // ============================================================
 
+// Error handler
 app.use((err, req, res, next) => {
-
-    console.error('Findora error:', err);
 
     if (err instanceof multer.MulterError) {
 
@@ -726,6 +725,6 @@ app.use((err, req, res, next) => {
     res.status(500).json({
         error: 'Server error'
     });
-}));
+});
 
 module.exports = app;
